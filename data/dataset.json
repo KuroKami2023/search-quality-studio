@@ -1,0 +1,53 @@
+{
+  "id": "sample-eval-v1",
+  "name": "Sample RAG Evaluation Dataset",
+  "version": "1.0.0",
+  "k": 5,
+  "queries": [
+    {
+      "id": "q-refund",
+      "text": "How many days do I have to request a refund?",
+      "relevant": [{ "id": "policies", "grade": 2 }]
+    },
+    {
+      "id": "q-shipping",
+      "text": "How long does express shipping take?",
+      "relevant": [{ "id": "policies", "grade": 2 }]
+    },
+    {
+      "id": "q-jwt",
+      "text": "How should API tokens be stored?",
+      "relevant": [{ "id": "security", "grade": 2 }]
+    },
+    {
+      "id": "q-rate-limit",
+      "text": "What is the API rate limit?",
+      "relevant": [{ "id": "security", "grade": 2 }]
+    },
+    {
+      "id": "q-index",
+      "text": "When should I create database indexes?",
+      "relevant": [{ "id": "database", "grade": 2 }]
+    },
+    {
+      "id": "q-backup",
+      "text": "How often should backups run?",
+      "relevant": [{ "id": "database", "grade": 2 }]
+    },
+    {
+      "id": "q-deploy",
+      "text": "What should be checked before deployment?",
+      "relevant": [{ "id": "operations", "grade": 2 }]
+    },
+    {
+      "id": "q-monitoring",
+      "text": "What metrics should be monitored?",
+      "relevant": [{ "id": "operations", "grade": 2 }]
+    },
+    {
+      "id": "q-no-match",
+      "text": "What is the company vacation policy?",
+      "relevant": []
+    }
+  ]
+}

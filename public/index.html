@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Quality Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .glass {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+    .mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.35), transparent 35%),
+        radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.25), transparent 30%),
+        radial-gradient(circle at 50% 85%, rgba(236, 72, 153, 0.22), transparent 35%),
+        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      animation: meshShift 20s ease-in-out infinite alternate;
+    }
+    @keyframes meshShift {
+      0% { filter: hue-rotate(0deg); transform: scale(1); }
+      100% { filter: hue-rotate(20deg); transform: scale(1.05); }
+    }
+    .orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(60px);
+      opacity: 0.55;
+      z-index: -1;
+      animation: float 16s ease-in-out infinite;
+    }
+    .orb.one { width: 420px; height: 420px; background: #6366f1; top: -120px; left: -100px; }
+    .orb.two { width: 500px; height: 500px; background: #22d3ee; bottom: -160px; right: -120px; animation-delay: -6s; }
+    .orb.three { width: 320px; height: 320px; background: #ec4899; top: 40%; left: 62%; animation-delay: -10s; }
+    @keyframes float {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -40px, 0) scale(1.1); }
+    }
+    .gradient-text {
+      background: linear-gradient(120deg, #818cf8, #22d3ee, #f472b6);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientMove 9s ease-in-out infinite;
+    }
+    @keyframes gradientMove {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .card {
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(99, 102, 241, 0.18);
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.75rem;
+    }
+    .result-in {
+      animation: resultIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes resultIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pulse-ring {
+      animation: pulse 2.6s ease-in-out infinite;
+    }
+    .dropdown-btn {
+      position: relative;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.94); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 0.35; }
+      100% { transform: scale(0.94); opacity: 0.9; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mesh, .orb, .gradient-text, .result-in, .pulse-ring { animation: none; }
+      .card { transition: none; }
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen">
+  <div class="mesh"></div>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <div class="orb three"></div>
+
+  <main class="relative max-w-6xl mx-auto px-6 py-12 space-y-8">
+    <header class="glass rounded-3xl p-8 md:p-12 flex flex-col md:flex-row gap-8 items-center shadow-2xl shadow-indigo-950/40">
+      <div class="flex-1 space-y-5">
+        <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-200">
+          <span class="h-2 w-2 rounded-full bg-indigo-400 pulse-ring"></span>
+          Search Quality Studio
+        </div>
+        <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
+          Test whether an <span class="gradient-text">AI search setup</span> can find the right information
+        </h1>
+        <p class="text-lg text-slate-300 max-w-2xl">Use the included sample knowledge base. Ask a question, inspect what was retrieved, and compare search methods. No signup, API key, or setup required.</p>
+      </div>
+      <svg class="w-44 h-44 shrink-0" viewBox="0 0 220 220" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#818cf8" />
+            <stop offset="100%" stop-color="#22d3ee" />
+          </linearGradient>
+        </defs>
+        <circle cx="110" cy="110" r="78" fill="none" stroke="url(#g)" stroke-width="10" class="pulse-ring" />
+        <circle cx="110" cy="110" r="46" fill="url(#g)" opacity="0.16" />
+        <path d="M142 142 L182 182" stroke="url(#g)" stroke-width="12" stroke-linecap="round" />
+        <circle cx="102" cy="102" r="38" fill="none" stroke="url(#g)" stroke-width="8" />
+      </svg>
+    </header>
+
+    <section class="glass rounded-3xl p-6 md:p-8 space-y-4 shadow-xl shadow-indigo-950/30">
+      <div class="flex flex-col md:flex-row gap-3">
+        <input id="question" class="flex-1 bg-slate-900/70 border border-slate-700 rounded-2xl p-4 text-[17px] placeholder:text-slate-500 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/20 outline-none transition" placeholder="Try: How many days do I have to request a refund?" />
+        <input type="hidden" id="searchMethod" value="bm25" />
+        <div class="relative z-[100]" data-dropdown="searchMethod">
+          <button type="button" class="dropdown-btn bg-slate-900/70 border border-slate-700 rounded-2xl p-4 pr-10 text-left focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/20 outline-none transition w-full">Keyword search (BM25)</button>
+          <div class="dropdown-menu hidden absolute z-[200] mt-2 w-full rounded-2xl border border-slate-700 bg-slate-900/95 backdrop-blur-xl shadow-2xl overflow-hidden">
+            <button type="button" data-value="bm25" class="dropdown-option w-full text-left px-4 py-3 hover:bg-indigo-500/20 transition">Keyword search (BM25)</button>
+            <button type="button" data-value="semantic" class="dropdown-option w-full text-left px-4 py-3 hover:bg-indigo-500/20 transition">Meaning search (embeddings)</button>
+          </div>
+        </div>
+        <button id="searchBtn" class="bg-gradient-to-r from-indigo-500 to-cyan-500 text-white rounded-2xl px-6 py-4 font-semibold shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition">
+          Search
+        </button>
+      </div>
+      <p class="text-sm text-slate-400">Sample data: refund, shipping, authentication, database, and operations documents. Results come from the real retrieval engine.</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="sample-q bg-slate-800/80 border border-slate-700 rounded-full px-3 py-1 text-xs hover:bg-indigo-500/20 transition" data-q="How many days do I have to request a refund?">Refund policy</button>
+        <button type="button" class="sample-q bg-slate-800/80 border border-slate-700 rounded-full px-3 py-1 text-xs hover:bg-indigo-500/20 transition" data-q="How long does express shipping take?">Shipping</button>
+        <button type="button" class="sample-q bg-slate-800/80 border border-slate-700 rounded-full px-3 py-1 text-xs hover:bg-indigo-500/20 transition" data-q="How should API tokens be stored?">Authentication</button>
+        <button type="button" class="sample-q bg-slate-800/80 border border-slate-700 rounded-full px-3 py-1 text-xs hover:bg-indigo-500/20 transition" data-q="How often should backups run?">Backups</button>
+      </div>
+      <p id="searchStatus" class="text-sm text-slate-300"></p>
+    </section>
+
+    <section id="resultsSection" class="space-y-3 hidden">
+      <h2 class="text-xl font-semibold">Retrieved documents</h2>
+      <div id="searchResults" class="space-y-3"></div>
+    </section>
+
+    <section class="glass rounded-3xl p-6 md:p-8 space-y-4 shadow-xl shadow-indigo-950/30">
+      <h2 class="text-xl font-semibold">Compare search methods</h2>
+      <p class="text-sm text-slate-400">Run the included test questions against two methods and see which finds more relevant documents.</p>
+      <div class="flex flex-wrap gap-3 items-center">
+        <input type="hidden" id="methodA" value="bm25" />
+        <div class="relative z-[100]" data-dropdown="methodA">
+          <button type="button" class="dropdown-btn bg-slate-900/70 border border-slate-700 rounded-2xl p-3 pr-10 text-left focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/20 outline-none transition w-full">Keyword search (BM25)</button>
+          <div class="dropdown-menu hidden absolute z-[200] mt-2 w-full rounded-2xl border border-slate-700 bg-slate-900/95 backdrop-blur-xl shadow-2xl overflow-hidden">
+            <button type="button" data-value="bm25" class="dropdown-option w-full text-left px-4 py-3 hover:bg-indigo-500/20 transition">Keyword search (BM25)</button>
+            <button type="button" data-value="semantic" class="dropdown-option w-full text-left px-4 py-3 hover:bg-indigo-500/20 transition">Meaning search (embeddings)</button>
+          </div>
+        </div>
+        <span class="text-slate-500">vs</span>
+        <input type="hidden" id="methodB" value="semantic" />
+        <div class="relative z-[100]" data-dropdown="methodB">
+          <button type="button" class="dropdown-btn bg-slate-900/70 border border-slate-700 rounded-2xl p-3 pr-10 text-left focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/20 outline-none transition w-full">Meaning search (embeddings)</button>
+          <div class="dropdown-menu hidden absolute z-[200] mt-2 w-full rounded-2xl border border-slate-700 bg-slate-900/95 backdrop-blur-xl shadow-2xl overflow-hidden">
+            <button type="button" data-value="semantic" class="dropdown-option w-full text-left px-4 py-3 hover:bg-indigo-500/20 transition">Meaning search (embeddings)</button>
+            <button type="button" data-value="bm25" class="dropdown-option w-full text-left px-4 py-3 hover:bg-indigo-500/20 transition">Keyword search (BM25)</button>
+          </div>
+        </div>
+        <button id="compareBtn" class="bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3 font-medium hover:bg-slate-700 transition">Compare</button>
+      </div>
+      <p id="compareSummary" class="text-sm text-slate-200"></p>
+    </section>
+
+    <details class="glass rounded-3xl p-6 md:p-8 shadow-xl shadow-indigo-950/30">
+      <summary class="cursor-pointer text-xl font-semibold">Technical details</summary>
+      <div class="mt-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <label class="block">
+            <span class="text-sm text-slate-400">K</span>
+            <input id="k" type="number" value="5" min="1" class="mt-1 w-full bg-slate-900/70 border border-slate-700 rounded-2xl p-3 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/20 outline-none transition" />
+          </label>
+          <label class="block">
+            <span class="text-sm text-slate-400">Chunk size</span>
+            <input id="chunkSize" type="number" value="400" min="50" class="mt-1 w-full bg-slate-900/70 border border-slate-700 rounded-2xl p-3 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/20 outline-none transition" />
+          </label>
+          <label class="block">
+            <span class="text-sm text-slate-400">Overlap</span>
+            <input id="overlap" type="number" value="60" min="0" class="mt-1 w-full bg-slate-900/70 border border-slate-700 rounded-2xl p-3 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/20 outline-none transition" />
+          </label>
+          <div class="flex items-end">
+            <button id="evalBtn" class="bg-gradient-to-r from-indigo-500 to-cyan-500 text-white rounded-2xl px-5 py-3 font-semibold shadow-lg shadow-indigo-500/30">Run evaluation</button>
+          </div>
+        </div>
+        <div id="aggregate" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-slate-400">
+              <tr><th class="text-left p-2">Query</th><th class="text-left p-2">Retrieved</th><th class="text-right p-2">P@K</th><th class="text-right p-2">R@K</th><th class="text-right p-2">MRR</th><th class="text-right p-2">NDCG@K</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-500">Metrics are calculated on the included synthetic test set, not a real production dataset.</p>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    const status = document.getElementById('searchStatus');
+    const resultsSection = document.getElementById('resultsSection');
+    const searchResults = document.getElementById('searchResults');
+
+    async function search() {
+      const query = document.getElementById('question').value.trim();
+      if (!query) { status.textContent = 'Enter a question first.'; return; }
+      status.textContent = 'Searching...';
+      const payload = {
+        query,
+        retriever: document.getElementById('searchMethod').value,
+        k: Number(document.getElementById('k').value) || 5,
+        chunkSize: Number(document.getElementById('chunkSize').value) || 400,
+        overlap: Number(document.getElementById('overlap').value) || 60,
+      };
+      const res = await fetch('/api/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) { status.textContent = data.error || 'Search failed'; return; }
+      renderSearch(data);
+      status.textContent = `Found ${data.results.length} passages for: "${data.query}"`;
+    }
+
+    function renderSearch(data) {
+      resultsSection.classList.remove('hidden');
+      searchResults.innerHTML = '';
+      if (data.results.length === 0) {
+        searchResults.innerHTML = '<p class="text-slate-400">No passages found.</p>';
+        return;
+      }
+      data.results.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card result-in glass rounded-2xl p-5 space-y-2';
+        card.style.animationDelay = `${index * 70}ms`;
+        card.innerHTML = `
+          <div class="flex justify-between gap-3">
+            <h3 class="font-semibold text-slate-100">${index + 1}. ${item.title || item.documentId}</h3>
+            <span class="text-xs text-slate-400">score ${item.score.toFixed(3)}</span>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">${item.snippet}...</p>
+          <p class="text-xs text-cyan-300">${item.reason}</p>
+        `;
+        searchResults.appendChild(card);
+      });
+    }
+
+    async function compare() {
+      const summary = document.getElementById('compareSummary');
+      summary.textContent = 'Comparing...';
+      const payload = {
+        k: Number(document.getElementById('k').value) || 5,
+        chunkSize: Number(document.getElementById('chunkSize').value) || 400,
+        overlap: Number(document.getElementById('overlap').value) || 60,
+        configA: { retriever: document.getElementById('methodA').value },
+        configB: { retriever: document.getElementById('methodB').value },
+      };
+      const res = await fetch('/api/compare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) { summary.textContent = data.error || 'Comparison failed'; return; }
+      summary.textContent = data.summary;
+    }
+
+    async function evaluate() {
+      const payload = {
+        retriever: document.getElementById('searchMethod').value,
+        k: Number(document.getElementById('k').value) || 5,
+        chunkSize: Number(document.getElementById('chunkSize').value) || 400,
+        overlap: Number(document.getElementById('overlap').value) || 60,
+      };
+      const res = await fetch('/api/evaluate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) return;
+      const aggregate = document.getElementById('aggregate');
+      aggregate.innerHTML = '';
+      for (const [label, value] of Object.entries(data.aggregate)) {
+        const card = document.createElement('div');
+        card.className = 'glass rounded-2xl p-4';
+        card.innerHTML = `<div class="text-xs text-slate-400">${label}</div><div class="text-2xl font-semibold text-slate-100">${value.toFixed(4)}</div>`;
+        aggregate.appendChild(card);
+      }
+      const rows = document.getElementById('rows');
+      rows.innerHTML = '';
+      for (const item of data.perQuery) {
+        const tr = document.createElement('tr');
+        tr.className = 'border-t border-slate-800';
+        tr.innerHTML = `<td class="p-2 text-slate-200">${item.queryId}</td><td class="p-2 text-slate-400">${item.retrievedIds.join(', ')}</td><td class="p-2 text-right text-slate-200">${item.metrics.precisionAtK.toFixed(3)}</td><td class="p-2 text-right text-slate-200">${item.metrics.recallAtK.toFixed(3)}</td><td class="p-2 text-right text-slate-200">${item.metrics.reciprocalRank.toFixed(3)}</td><td class="p-2 text-right text-slate-200">${item.metrics.ndcgAtK.toFixed(3)}</td>`;
+        rows.appendChild(tr);
+      }
+    }
+
+    document.querySelectorAll('[data-dropdown]').forEach((wrapper) => {
+      const id = wrapper.dataset.dropdown;
+      const hidden = document.getElementById(id);
+      const button = wrapper.querySelector('.dropdown-btn');
+      const menu = wrapper.querySelector('.dropdown-menu');
+      wrapper.querySelectorAll('.dropdown-option').forEach((option) => {
+        option.addEventListener('click', () => {
+          hidden.value = option.dataset.value;
+          button.textContent = option.textContent;
+          menu.classList.add('hidden');
+          if (menu._home && menu.parentElement === document.body) menu._home.appendChild(menu);
+        });
+      });
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        document.querySelectorAll('.dropdown-menu').forEach((m) => {
+          if (m !== menu) m.classList.add('hidden');
+        });
+        const willOpen = menu.classList.contains('hidden');
+        if (willOpen) {
+          if (!menu._home) menu._home = wrapper;
+          document.body.appendChild(menu);
+          const rect = button.getBoundingClientRect();
+          menu.style.position = 'fixed';
+          menu.style.top = `${rect.bottom + 8}px`;
+          menu.style.left = `${rect.left}px`;
+          menu.style.width = `${rect.width}px`;
+          menu.style.zIndex = '9999';
+        }
+        menu.classList.toggle('hidden');
+      });
+    });
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.dropdown-menu').forEach((menu) => {
+        menu.classList.add('hidden');
+        if (menu._home && menu.parentElement === document.body) menu._home.appendChild(menu);
+      });
+    });
+    window.addEventListener('scroll', () => {
+      document.querySelectorAll('.dropdown-menu').forEach((menu) => menu.classList.add('hidden'));
+    }, true);
+
+    document.querySelectorAll('.sample-q').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.getElementById('question').value = button.dataset.q;
+        search();
+      });
+    });
+    document.getElementById('searchBtn').addEventListener('click', search);
+    document.getElementById('compareBtn').addEventListener('click', compare);
+    document.getElementById('evalBtn').addEventListener('click', evaluate);
+    document.getElementById('question').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') search();
+    });
+  </script>
+</body>
+</html>
